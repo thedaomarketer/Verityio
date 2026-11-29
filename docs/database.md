@@ -167,3 +167,14 @@ app, since the build sandbox couldn't reach the project's API — see
 `user_settings.auto_timezone boolean not null default true`; `profiles.currency`
 defaults to `USD`; `handle_new_user()` also reads (and validates) `currency`
 (`^[A-Z]{3}$`) and `week_starts_on` (`0`, `1` or `6`) from signup metadata.
+
+### Migration 29 (reminders)
+
+`user_settings`: `remind_before_shift_minutes` (0-120, default 15),
+`remind_clock_out`, `remind_break_after_minutes` (0-720, default 300),
+`remind_break_over`, `remind_payday`. New `custom_reminders` (user-owned,
+RLS select/insert/update/delete on `(select auth.uid()) = user_id`, indexed
+on `user_id`): `label`, `kind` (clock_in/clock_out/break/custom),
+`time_of_day`, `days smallint[]` (0 = Sunday), `enabled`.
+`notification_deliveries.kind` allows the new reminder kinds. The
+`workledger-reminders` cron job runs every 5 minutes.

@@ -299,6 +299,19 @@ exercise the authenticated app directly.
   (with whole-dollar labels) instead of widening the page, and the app's
   main area clips any horizontal overflow; the calendar's month name has
   its own line so the toolbar can't cover it.
+- **Reminders** (migration 29, `lib/calculations/reminders.ts`, tested):
+  before a scheduled shift (5-60 min, default 15), a missed clock-in nudge
+  10 min after a scheduled start, clock out 10 min after a scheduled end,
+  break due after 2-6 h of continuous work (default 5 h), break over at the
+  usual break length, payday (now optional), plus the existing 12-hour shift
+  and 1-hour break warnings. Users create their own repeating alerts
+  (`custom_reminders`: name, type, local time, weekdays; up to 20) in
+  Settings -> Reminders; clock-in alerts skip days already clocked in, and
+  clock-out/break alerts only fire on the clock. The scheduler now runs
+  every 5 minutes (pg_cron) with a 30-minute grace window, each reminder
+  sent once via `notification_deliveries`. The same reminders show as
+  banners on the Dashboard and Time pages (`lib/data/reminders.ts`), so
+  they work in the app even without push.
 - **Worldwide defaults** (migration 28, `lib/regional.ts`):
   - **Time zone follows the device** by default (`user_settings.auto_timezone`,
     Settings → "Set time zone automatically"): when the phone's zone differs

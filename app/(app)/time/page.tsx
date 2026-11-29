@@ -7,6 +7,8 @@ import { ActiveShiftCard } from "@/components/time/active-shift-card";
 import { ClockInCard } from "@/components/time/clock-in-card";
 import { ManualShiftDialog } from "@/components/time/manual-shift-dialog";
 import { ShiftHistoryTable } from "@/components/time/shift-history-table";
+import { ReminderBanner } from "@/components/reminders/reminder-banner";
+import { getInAppReminders } from "@/lib/data/reminders";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function TimePage() {
@@ -14,7 +16,7 @@ export default async function TimePage() {
   if (!ctx) redirect("/login");
 
   const supabase = await createClient();
-  const [{ data: jobs }, activeShift, recentShifts] = await Promise.all([
+  const [{ data: jobs }, activeShift, recentShifts, reminders] = await Promise.all([
     supabase
       .from("jobs")
       .select("id, name, color")
@@ -23,6 +25,7 @@ export default async function TimePage() {
       .order("name"),
     getActiveShift(ctx.userId),
     getRecentShiftHistory(ctx.userId),
+    getInAppReminders(ctx),
   ]);
 
   const jobOptions = jobs ?? [];
@@ -33,6 +36,8 @@ export default async function TimePage() {
         <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.time.title}</h1>
         <ManualShiftDialog jobs={jobOptions} timezone={ctx.timezone} />
       </div>
+
+      <ReminderBanner reminders={reminders} onTimePage />
 
       {activeShift ? (
         <ActiveShiftCard

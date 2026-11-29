@@ -23,7 +23,17 @@ export type EntryType =
 export type ShiftStatus = "scheduled" | "active" | "completed" | "cancelled" | "missed";
 export type ExpenseCategory = "meals" | "transport" | "supplies" | "equipment" | "lodging" | "other";
 export type ScheduleStatus = "scheduled" | "confirmed" | "cancelled" | "time_off";
-export type NotificationKind = "long_shift" | "long_break" | "payday" | "test";
+export type NotificationKind =
+  | "long_shift"
+  | "long_break"
+  | "payday"
+  | "test"
+  | "shift_soon"
+  | "missed_clock_in"
+  | "clock_out"
+  | "break_due"
+  | "break_over"
+  | "custom";
 export type AttachmentEntityType = "shift" | "journal_entry" | "expense" | "mileage_entry" | "job";
 export type AuditAction =
   | "created"
@@ -278,6 +288,11 @@ export interface Database {
           overtime_threshold_minutes: number;
           notifications_enabled: boolean;
           auto_timezone: boolean;
+          remind_before_shift_minutes: number;
+          remind_clock_out: boolean;
+          remind_break_after_minutes: number;
+          remind_break_over: boolean;
+          remind_payday: boolean;
           dark_mode: boolean;
           tax_country: "CA" | "US" | null;
           tax_region: string | null;
@@ -305,6 +320,26 @@ export interface Database {
           onesignal_id: string;
         };
         Update: Partial<Database["public"]["Tables"]["push_subscriptions"]["Row"]>;
+        Relationships: [];
+      };
+      custom_reminders: {
+        Row: {
+          id: string;
+          user_id: string;
+          label: string;
+          kind: "clock_in" | "clock_out" | "break" | "custom";
+          time_of_day: string;
+          days: number[];
+          enabled: boolean;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["custom_reminders"]["Row"]> & {
+          user_id: string;
+          label: string;
+          time_of_day: string;
+          days: number[];
+        };
+        Update: Partial<Database["public"]["Tables"]["custom_reminders"]["Row"]>;
         Relationships: [];
       };
       notification_deliveries: {

@@ -12,9 +12,13 @@ import { UpcomingShifts } from "@/components/dashboard/upcoming-shifts";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { NextPaydayCard } from "@/components/dashboard/next-payday-card";
 import { WeekProgress } from "@/components/dashboard/week-progress";
+import { ReminderBanner } from "@/components/reminders/reminder-banner";
+import { getInAppReminders } from "@/lib/data/reminders";
+import { requireUserContext } from "@/lib/data/context";
 
 export default async function DashboardPage() {
-  const [data, { locale, intl, m }] = await Promise.all([getDashboardData(), getI18n()]);
+  const [data, { locale, intl, m }, ctx] = await Promise.all([getDashboardData(), getI18n(), requireUserContext()]);
+  const reminders = ctx ? await getInAppReminders(ctx) : [];
   if (!data) redirect("/login");
   const fmtHrs = (minutes: number) => formatMinutesAsHours(minutes, locale);
 
@@ -41,6 +45,8 @@ export default async function DashboardPage() {
         </h1>
         <p className="text-sm text-muted-foreground">{dateLabel}</p>
       </div>
+
+      <ReminderBanner reminders={reminders} />
 
       {data.activeShift ? (
         <ActiveShiftCard

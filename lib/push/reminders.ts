@@ -1,14 +1,14 @@
 import "server-only";
 
-import { dueReminders, getNextPayday, holidayDisplayName, holidaysByDate, holidaysForRegion, localDateString, type DueReminder } from "@/lib/calculations";
+import { dueReminders, getNextPayday, holidayDisplayName, holidaysByDate, holidaysForRegion, localDateString } from "@/lib/calculations";
 import type { PayFrequency } from "@/lib/calculations/payday";
-import { formatMinutesAsHours } from "@/lib/format";
-import { fmt, isLocale, type Locale } from "@/lib/i18n/config";
+import { isLocale, type Locale } from "@/lib/i18n/config";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { fetchPublicHolidays, type HolidayCountry } from "@/lib/holidays/nager";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeTimeZone } from "@/lib/timezone";
 import { sendPush } from "./onesignal";
+import { messageFor, reminderSettingsFrom } from "./reminder-messages";
 
 export interface ReminderRunSummary {
   users: number;
@@ -41,16 +41,33 @@ export async function runReminders(now: Date = new Date()): Promise<ReminderRunS
 
   const { data: settingsRows } = await admin
     .from("user_settings")
-    .select("user_id, notifications_enabled, tax_country, tax_region")
+    .select(
+      "user_id, notifications_enabled, tax_country, tax_region, default_break_minutes, remind_before_shift_minutes, remind_clock_out, remind_break_after_minutes, remind_break_over, remind_payday"
+    )
     .in("user_id", [...devicesByUser.keys()])
     .eq("notifications_enabled", true);
   const userIds = (settingsRows ?? []).map((s) => s.user_id);
   summary.users = userIds.length;
   if (userIds.length === 0) return summary;
 
-  const [{ data: profiles }, { data: activeShifts }, { data: openBreaks }, { data: jobs }] = await Promise.all([
+  // Scheduled work from an hour ago to three hours ahead: enough for "starts soon" and "missed clock-in".
+  const windowStart = new Date(now.getTime() - 60 * 60_000).toISOString();
+  const windowEnd = new Date(now.getTime() + 3 * 60 * 60_000).toISOString();
+  const [
+    { data: profiles },
+    { data: activeShifts },
+    { data: openBreaks },
+    { data: jobs },
+    { data: scheduledShifts },
+    { data: scheduleEntries },
+    { data: customRows },
+  ] = await Promise.all([
     admin.from("profiles").select("id, timezone, locale").in("id", userIds),
-    admin.from("shifts").select("id, user_id, actual_start, job:jobs(name)").eq("status", "active").in("user_id", userIds),
+    admin
+      .from("shifts")
+      .select("id, user_id, actual_start, scheduled_end, job:jobs(name), breaks(ended_at)")
+      .eq("status", "active")
+      .in("user_id", userIds),
     admin.from("breaks").select("id, user_id, started_at").is("ended_at", null).in("user_id", userIds),
     admin
       .from("jobs")
@@ -59,6 +76,21 @@ export async function runReminders(now: Date = new Date()): Promise<ReminderRunS
       .not("pay_frequency", "is", null)
       .not("pay_anchor_date", "is", null)
       .in("user_id", userIds),
+    admin
+      .from("shifts")
+      .select("id, user_id, scheduled_start, scheduled_end, job:jobs(name)")
+      .eq("status", "scheduled")
+      .is("actual_start", null)
+      .gte("scheduled_start", windowStart)
+      .lt("scheduled_start", windowEnd)
+      .in("user_id", userIds),
+    admin
+      .from("schedule_entries")
+      .select("id, user_id, start_at, end_at, status, job:jobs(name)")
+      .gte("start_at", windowStart)
+      .lt("start_at", windowEnd)
+      .in("user_id", userIds),
+    admin.from("custom_reminders").select("id, user_id, label, kind, time_of_day, days").eq("enabled", true).in("user_id", userIds),
   ]);
 
   // Holiday lists per country/year (each fetch is cached for a week).
@@ -93,13 +125,35 @@ export async function runReminders(now: Date = new Date()): Promise<ReminderRunS
         ? await holidayNamesFor(settings.tax_country, settings.tax_region, timezone, locale)
         : new Map<string, string>();
 
+    const upcomingShifts = [
+      ...(scheduledShifts ?? [])
+        .filter((s) => s.user_id === userId && s.scheduled_start)
+        .map((s) => ({ id: `shift:${s.id}`, start: s.scheduled_start!, end: s.scheduled_end, jobName: s.job?.name ?? "" })),
+      ...(scheduleEntries ?? [])
+        .filter((e) => e.user_id === userId && e.status !== "cancelled")
+        .map((e) => ({ id: `entry:${e.id}`, start: e.start_at, end: e.end_at, jobName: e.job?.name ?? "" })),
+    ];
+
     const due = dueReminders({
       now,
       timezone,
-      activeShift: shift ? { id: shift.id, startedAt: shift.actual_start!, jobName: shift.job?.name ?? "" } : null,
+      activeShift: shift
+        ? {
+            id: shift.id,
+            startedAt: shift.actual_start!,
+            jobName: shift.job?.name ?? "",
+            scheduledEnd: shift.scheduled_end,
+            endedBreaks: (shift.breaks ?? []).map((b) => b.ended_at).filter((end): end is string => Boolean(end)),
+          }
+        : null,
       openBreak: openBreak ? { id: openBreak.id, startedAt: openBreak.started_at } : null,
       paydays,
       holidayNames,
+      upcomingShifts,
+      customReminders: (customRows ?? [])
+        .filter((r) => r.user_id === userId)
+        .map((r) => ({ id: r.id, label: r.label, kind: r.kind, timeOfDay: r.time_of_day, days: r.days })),
+      settings: reminderSettingsFrom(settings),
     });
     summary.due += due.length;
 
@@ -124,30 +178,4 @@ export async function runReminders(now: Date = new Date()): Promise<ReminderRunS
   }
 
   return summary;
-}
-
-function messageFor(reminder: DueReminder, m: (typeof MESSAGES)[Locale], locale: Locale) {
-  const n = m.notifications;
-  switch (reminder.kind) {
-    case "long_shift":
-      return {
-        title: n.longShiftTitle,
-        body: fmt(n.longShiftBody, { job: reminder.jobName, duration: formatMinutesAsHours(reminder.minutes, locale) }),
-        path: "/time",
-      };
-    case "long_break":
-      return {
-        title: n.longBreakTitle,
-        body: fmt(n.longBreakBody, { duration: formatMinutesAsHours(reminder.minutes, locale) }),
-        path: "/time",
-      };
-    case "payday":
-      return {
-        title: n.paydayTitle,
-        body: reminder.holidayName
-          ? fmt(n.paydayHolidayBody, { job: reminder.jobName, holiday: reminder.holidayName })
-          : fmt(n.paydayBody, { job: reminder.jobName }),
-        path: "/taxes",
-      };
-  }
 }

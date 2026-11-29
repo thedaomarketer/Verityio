@@ -17,21 +17,27 @@ import { getOneSignalAppId, isPushConfigured } from "@/lib/push/onesignal";
 import { getPushDeviceId } from "@/lib/push/device-cookie";
 import { DeleteAccountDialog } from "@/components/settings/delete-account-dialog";
 import { BillingCard } from "@/components/settings/billing-card";
+import { RemindersCard } from "@/components/settings/reminders-card";
 import { getEntitlement } from "@/lib/data/subscription";
 
 export default async function SettingsPage() {
-  const [ctx, { m }] = await Promise.all([requireUserContext(), getI18n()]);
+  const [ctx, { intl, m }] = await Promise.all([requireUserContext(), getI18n()]);
   if (!ctx) redirect("/login");
 
   const supabase = await createClient();
   const pushDeviceId = await getPushDeviceId();
-  const [{ data: profile }, settings, { data: pushDevice }, entitlement] = await Promise.all([
+  const [{ data: profile }, settings, { data: pushDevice }, entitlement, { data: customReminders }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", ctx.userId).maybeSingle(),
     getOrCreateUserSettings(supabase, ctx.userId),
     pushDeviceId
       ? supabase.from("push_subscriptions").select("id").eq("onesignal_id", pushDeviceId).maybeSingle()
       : Promise.resolve({ data: null }),
     getEntitlement(ctx.userId),
+    supabase
+      .from("custom_reminders")
+      .select("id, label, kind, time_of_day, days, enabled")
+      .eq("user_id", ctx.userId)
+      .order("time_of_day"),
   ]);
 
   // Never a blank page: let the (app) error boundary explain and offer a retry.
@@ -57,6 +63,25 @@ export default async function SettingsPage() {
         appId={isPushConfigured() ? getOneSignalAppId() : null}
         deviceEnabled={Boolean(pushDevice)}
         remindersEnabled={settings.notifications_enabled}
+      />
+      <RemindersCard
+        settings={{
+          beforeShiftMinutes: settings.remind_before_shift_minutes,
+          clockOut: settings.remind_clock_out,
+          breakAfterMinutes: settings.remind_break_after_minutes,
+          breakOver: settings.remind_break_over,
+          payday: settings.remind_payday,
+        }}
+        customReminders={(customReminders ?? []).map((r) => ({
+          id: r.id,
+          label: r.label,
+          kind: r.kind,
+          timeOfDay: r.time_of_day.slice(0, 5),
+          days: r.days,
+          enabled: r.enabled,
+        }))}
+        pushOn={isPushConfigured() && Boolean(pushDevice)}
+        intl={intl}
       />
 
       <Card>
