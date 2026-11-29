@@ -277,6 +277,7 @@ export interface Database {
           overtime_enabled: boolean;
           overtime_threshold_minutes: number;
           notifications_enabled: boolean;
+          auto_timezone: boolean;
           dark_mode: boolean;
           tax_country: "CA" | "US" | null;
           tax_region: string | null;

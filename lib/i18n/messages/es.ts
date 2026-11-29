@@ -101,6 +101,7 @@ export const es: Messages = {
     useIt: "Usar {zone}",
     notNow: "Ahora no",
     updated: "Zona horaria actualizada.",
+    switched: "Zona horaria cambiada a {zone} para coincidir con este dispositivo.",
   },
 
   errorPage: {
@@ -460,6 +461,8 @@ export const es: Messages = {
       language: "Idioma",
       timezone: "Zona horaria",
       timezoneHint: "Tus horas, días y semanas se cuentan en esta zona horaria.",
+      autoTimezone: "Ajustar la zona horaria automáticamente",
+      autoTimezoneHint: "Sigue la zona horaria de este dispositivo, como tu teléfono. Tus horas registradas nunca cambian; solo cómo se muestran.",
       searchPlaceholder: "Busca una ciudad o región",
       noMatches: "Ninguna zona horaria coincide con “{query}”.",
       useDevice: "Usar la zona horaria de este dispositivo",

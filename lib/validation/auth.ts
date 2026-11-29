@@ -19,6 +19,9 @@ export const signUpSchema = z.object({
     .optional()
     .transform((value) => (isValidTimeZone(value) ? value : undefined)),
   locale: z.enum(LOCALES).optional().catch(undefined),
+  /** Worked out from the device's region; dropped if unusable (the trigger re-validates). */
+  currency: z.string().regex(/^[A-Z]{3}$/).optional().catch(undefined),
+  weekStartsOn: z.coerce.number().int().refine((day) => day === 0 || day === 1 || day === 6).optional().catch(undefined),
 });
 
 export const signInSchema = z.object({

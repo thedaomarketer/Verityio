@@ -161,3 +161,9 @@ app, since the build sandbox couldn't reach the project's API — see
    `auth_rls_initplan`, and `unindexed_foreign_keys` findings it raised.
    The only remaining findings are `unused_index` (expected — the database
    has no query history yet).
+
+### Migration 28 (regional defaults)
+
+`user_settings.auto_timezone boolean not null default true`; `profiles.currency`
+defaults to `USD`; `handle_new_user()` also reads (and validates) `currency`
+(`^[A-Z]{3}$`) and `week_starts_on` (`0`, `1` or `6`) from signup metadata.

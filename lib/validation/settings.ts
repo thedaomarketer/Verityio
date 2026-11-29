@@ -21,6 +21,7 @@ export const regionSchema = z.object({
     .trim()
     .toUpperCase()
     .regex(/^[A-Z]{3}$/, v("currencyInvalid")),
+  autoTimezone: z.coerce.boolean(),
 });
 
 export const preferencesSchema = z.object({

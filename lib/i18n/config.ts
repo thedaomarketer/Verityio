@@ -5,6 +5,8 @@ export const DEFAULT_LOCALE: Locale = "en";
 
 /** Cookie holding the active UI language (mirrors `profiles.locale` once signed in). */
 export const LOCALE_COOKIE = "wl-locale";
+/** The device's full language tag (e.g. "en-GB"), for regional date, time and number styles. */
+export const FORMAT_COOKIE = "wl-format";
 
 /** Each language's name in that language, for the picker. */
 export const LOCALE_NAMES: Record<Locale, string> = {

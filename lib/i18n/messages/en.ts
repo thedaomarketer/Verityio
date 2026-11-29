@@ -106,6 +106,7 @@ export const en = {
     useIt: "Use {zone}",
     notNow: "Not now",
     updated: "Time zone updated.",
+    switched: "Time zone set to {zone} to match this device.",
   },
 
   errorPage: {
@@ -460,6 +461,8 @@ export const en = {
       language: "Language",
       timezone: "Time zone",
       timezoneHint: "Your hours, days, and weeks are counted in this time zone.",
+      autoTimezone: "Set time zone automatically",
+      autoTimezoneHint: "Follows this device's time zone, like your phone does. Your recorded hours never change; only how times are shown.",
       searchPlaceholder: "Search city or region",
       noMatches: "No time zones match “{query}”.",
       useDevice: "Use this device's time zone",

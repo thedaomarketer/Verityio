@@ -44,16 +44,19 @@ export const getShellProfile = cache(async (userId: string) => {
   return data;
 });
 
+/** The settings the app shell and calculations need, loaded once per request. */
+export const getShellSettings = cache(async (userId: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("user_settings").select("week_starts_on, auto_timezone").eq("user_id", userId).maybeSingle();
+  return data;
+});
+
 /** Loads the current user plus the settings needed to run calculations. Cached per request. */
 export const requireUserContext = cache(async (): Promise<UserContext | null> => {
   const user = await getAuthUser();
   if (!user) return null;
 
-  const supabase = await createClient();
-  const [profile, { data: settings }] = await Promise.all([
-    getShellProfile(user.id),
-    supabase.from("user_settings").select("week_starts_on").eq("user_id", user.id).maybeSingle(),
-  ]);
+  const [profile, settings] = await Promise.all([getShellProfile(user.id), getShellSettings(user.id)]);
 
   return {
     userId: user.id,

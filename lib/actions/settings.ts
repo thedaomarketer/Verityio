@@ -75,6 +75,7 @@ export async function updateRegionAction(
     locale: formData.get("locale"),
     timezone: formData.get("timezone"),
     currency: formData.get("currency"),
+    autoTimezone: formData.get("autoTimezone") === "on",
   });
 
   if (!parsed.success) {
@@ -96,7 +97,12 @@ export async function updateRegionAction(
     })
     .eq("id", user.id);
 
-  if (error) {
+  const { error: settingsError } = await supabase
+    .from("user_settings")
+    .update({ auto_timezone: parsed.data.autoTimezone })
+    .eq("user_id", user.id);
+
+  if (error || settingsError) {
     return { error: m.errors.regionSaveFailed };
   }
 

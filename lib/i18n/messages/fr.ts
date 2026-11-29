@@ -101,6 +101,7 @@ export const fr: Messages = {
     useIt: "Utiliser {zone}",
     notNow: "Pas maintenant",
     updated: "Fuseau horaire mis à jour.",
+    switched: "Fuseau horaire réglé sur {zone} pour correspondre à cet appareil.",
   },
 
   errorPage: {
@@ -460,6 +461,8 @@ export const fr: Messages = {
       language: "Langue",
       timezone: "Fuseau horaire",
       timezoneHint: "Vos heures, journées et semaines sont comptées selon ce fuseau horaire.",
+      autoTimezone: "Régler le fuseau horaire automatiquement",
+      autoTimezoneHint: "Suit le fuseau horaire de cet appareil, comme votre téléphone. Vos heures enregistrées ne changent jamais, seulement leur affichage.",
       searchPlaceholder: "Rechercher une ville ou une région",
       noMatches: "Aucun fuseau horaire ne correspond à « {query} ».",
       useDevice: "Utiliser le fuseau de cet appareil",

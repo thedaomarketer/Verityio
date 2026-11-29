@@ -299,6 +299,19 @@ exercise the authenticated app directly.
   (with whole-dollar labels) instead of widening the page, and the app's
   main area clips any horizontal overflow; the calendar's month name has
   its own line so the toolbar can't cover it.
+- **Worldwide defaults** (migration 28, `lib/regional.ts`):
+  - **Time zone follows the device** by default (`user_settings.auto_timezone`,
+    Settings → "Set time zone automatically"): when the phone's zone differs
+    from the account's, the app switches and says so; with it off, it asks
+    once per zone. Records are stored as instants, so only display and the
+    local day/week a shift counts toward change.
+  - **Signup seeds currency and first day of the week** from the device's
+    region (time zone first, then language tag), validated again by the
+    `handle_new_user` trigger; the profile currency default is now USD
+    instead of CAD.
+  - **Regional formatting**: the device's full language tag (`wl-format`
+    cookie, e.g. `en-GB`) sets date/time/number style when it matches the UI
+    language -- 24-hour clocks and day/month order where that's the norm.
 - **Pay & taxes shows the last paycheque** (`getLastPaycheque`): the
   paycheque just received, with its period, hours, gross and estimated net,
   to check against the pay stub; the next paycheque below it is labelled

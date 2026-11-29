@@ -34,6 +34,8 @@ export async function signUpAction(
     password: formData.get("password"),
     timezone: formData.get("timezone") ?? undefined,
     locale: formData.get("locale") ?? undefined,
+    currency: formData.get("currency") || undefined,
+    weekStartsOn: formData.get("weekStartsOn") || undefined,
   });
 
   if (!parsed.success) {
@@ -50,6 +52,8 @@ export async function signUpAction(
         full_name: parsed.data.fullName,
         ...(parsed.data.timezone && { timezone: parsed.data.timezone }),
         ...(parsed.data.locale && { locale: parsed.data.locale }),
+        ...(parsed.data.currency && { currency: parsed.data.currency }),
+        ...(parsed.data.weekStartsOn !== undefined && { week_starts_on: String(parsed.data.weekStartsOn) }),
       },
       emailRedirectTo: `${getOrigin()}/auth/confirm`,
     },

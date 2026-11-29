@@ -49,7 +49,9 @@ export default async function SettingsPage() {
       />
       <BillingCard entitlement={entitlement} timezone={ctx.timezone} />
       <ProfileForm profile={profile} />
-      <RegionForm profile={{ locale: profile.locale, timezone: ctx.timezone, currency: profile.currency }} />
+      <RegionForm
+        profile={{ locale: profile.locale, timezone: ctx.timezone, currency: profile.currency, autoTimezone: settings.auto_timezone }}
+      />
       <PreferencesForm settings={settings} />
       <PushCard
         appId={isPushConfigured() ? getOneSignalAppId() : null}

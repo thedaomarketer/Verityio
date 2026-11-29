@@ -50,12 +50,12 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { locale, m } = await getI18n();
+  const { locale, intl, m } = await getI18n();
 
   return (
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <I18nProvider locale={locale} messages={m}>
+        <I18nProvider locale={locale} intl={intl} messages={m}>
           {children}
           <Toaster position="top-center" />
           <RegisterServiceWorker />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { updateRegionAction, type ActionResult } from "@/lib/actions/settings";
@@ -18,11 +18,12 @@ const initialState: ActionResult = {};
 export function RegionForm({
   profile,
 }: {
-  profile: { locale: Locale; timezone: string; currency: string };
+  profile: { locale: Locale; timezone: string; currency: string; autoTimezone: boolean };
 }) {
   const { m } = useI18n();
   const t = m.settings.region;
   const [state, formAction, pending] = useActionState(updateRegionAction, initialState);
+  const [automatic, setAutomatic] = useState(profile.autoTimezone);
 
   useEffect(() => {
     if (state.success) toast.success(t.saved);
@@ -68,7 +69,24 @@ export function RegionForm({
           </div>
           <div className="space-y-2">
             <Label id="timezone-label">{t.timezone}</Label>
-            <TimeZonePicker name="timezone" defaultValue={profile.timezone} labelId="timezone-label" />
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-secondary/60 px-3 py-2.5">
+              <input
+                type="checkbox"
+                name="autoTimezone"
+                checked={automatic}
+                onChange={(event) => setAutomatic(event.target.checked)}
+                className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
+              />
+              <span>
+                <span className="block text-sm font-medium">{t.autoTimezone}</span>
+                <span className="block text-xs text-muted-foreground">{t.autoTimezoneHint}</span>
+              </span>
+            </label>
+            {/* Still submitted when automatic, so the zone in use stays saved as-is. */}
+            <fieldset disabled={automatic} className={automatic ? "pointer-events-none opacity-50" : undefined} aria-hidden={automatic}>
+              <TimeZonePicker name="timezone" defaultValue={profile.timezone} labelId="timezone-label" />
+            </fieldset>
+            {automatic && <input type="hidden" name="timezone" value={profile.timezone} />}
           </div>
           <p className="text-xs text-muted-foreground">{t.datesHint}</p>
           {state.error && <p className="text-sm text-destructive">{state.error}</p>}

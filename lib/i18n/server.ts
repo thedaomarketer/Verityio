@@ -2,7 +2,8 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 
-import { DEFAULT_LOCALE, INTL_LOCALES, LOCALE_COOKIE, isLocale, matchAcceptLanguage, type Locale } from "./config";
+import { DEFAULT_LOCALE, FORMAT_COOKIE, INTL_LOCALES, LOCALE_COOKIE, isLocale, matchAcceptLanguage, type Locale } from "./config";
+import { formattingLocale } from "@/lib/regional";
 import { MESSAGES, type Messages } from "./messages";
 
 export interface I18n {
@@ -29,7 +30,10 @@ export async function getLocale(): Promise<Locale> {
 
 export async function getI18n(): Promise<I18n> {
   const locale = await getLocale();
-  return { locale, intl: INTL_LOCALES[locale], m: MESSAGES[locale] };
+  // Regional style (24-hour clock, day/month order, number separators) from
+  // the device's own tag when it's in the same language as the UI.
+  const deviceTag = (await cookies()).get(FORMAT_COOKIE)?.value;
+  return { locale, intl: formattingLocale(locale, deviceTag, INTL_LOCALES[locale]), m: MESSAGES[locale] };
 }
 
 /** Persists the UI language for a year (not httpOnly: it's a display preference, not a credential). */

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getAuthUser, getShellProfile } from "@/lib/data/context";
+import { getAuthUser, getShellProfile, getShellSettings } from "@/lib/data/context";
 import { SidebarNav } from "@/components/app-shell/sidebar-nav";
 import { MobileNav } from "@/components/app-shell/mobile-nav";
 import { Header } from "@/components/app-shell/header";
@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect("/login");
   }
 
-  const [profile, cookieStore] = await Promise.all([getShellProfile(user.id), cookies()]);
+  const [profile, settings, cookieStore] = await Promise.all([getShellProfile(user.id), getShellSettings(user.id), cookies()]);
   const hideAmounts = parseHideAmounts(cookieStore.get(HIDE_AMOUNTS_COOKIE)?.value);
 
   return (
@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               email={profile?.email ?? user.email ?? null}
               avatarVersion={profile?.avatar_url ?? null}
             />
-          <TimeZonePrompt savedTimeZone={safeTimeZone(profile?.timezone)} />
+          <TimeZonePrompt savedTimeZone={safeTimeZone(profile?.timezone)} automatic={settings?.auto_timezone ?? true} />
           <InstallPrompt />
           <main className="min-w-0 flex-1 overflow-x-clip pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
             <div className="mx-auto w-full max-w-6xl p-4 md:p-6">{children}</div>
