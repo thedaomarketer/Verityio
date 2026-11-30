@@ -18,7 +18,16 @@ export const reminderSettingsSchema = z.object({
 export const customReminderSchema = z.object({
   label: z.string().trim().min(1, v("reminderLabelRequired")).max(80),
   kind: z.enum(CUSTOM_REMINDER_KINDS),
-  timeOfDay: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, v("reminderTimeInvalid")),
+  // Browsers differ: iOS Safari can submit "08:45:00" (or "08:45:00.000") and
+  // some keyboards "8:45"; store a plain zero-padded "HH:MM" either way.
+  timeOfDay: z
+    .string()
+    .trim()
+    .regex(/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?$/, v("reminderTimeInvalid"))
+    .transform((value) => {
+      const [hours, minutes] = value.split(":");
+      return `${hours.padStart(2, "0")}:${minutes}`;
+    }),
   days: z
     .array(z.coerce.number().int().min(0).max(6))
     .min(1, v("reminderDaysRequired"))
