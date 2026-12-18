@@ -153,7 +153,7 @@ export function MonthCalendar({
             </Link>
           </div>
         </div>
-        <h1 className="truncate text-[32px] leading-tight font-bold tracking-tight">{monthTitle}</h1>
+        <h1 className="truncate text-[32px] leading-tight font-display font-medium tracking-[-0.01em]">{monthTitle}</h1>
       </div>
 
       {view === "list" ? (

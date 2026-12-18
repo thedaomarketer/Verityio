@@ -51,7 +51,7 @@ export default async function PlansPage({
         <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[linear-gradient(150deg,#ffd36b_0%,#f5a623_55%,#d97a00_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_8px_20px_-6px_rgb(245_166_35/0.6)]">
           <Crown className="size-7 text-white" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 text-[28px] leading-tight font-bold tracking-tight md:text-4xl">{p.title}</h1>
+        <h1 className="mt-4 text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-4xl">{p.title}</h1>
         <p className="mx-auto mt-2 max-w-lg text-[15px] text-white/80">{p.tagline}</p>
       </section>
 

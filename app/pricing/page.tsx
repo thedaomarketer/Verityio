@@ -24,14 +24,10 @@ export default async function PricingPage() {
   const catalog = getPricingCatalog(intl);
   return (
     <div className="relative flex min-h-svh flex-col overflow-x-clip">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_50%_at_20%_0%,rgb(0_113_227/0.14),transparent),radial-gradient(50%_45%_at_85%_10%,rgb(137_68_171/0.12),transparent)]"
-      />
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 pt-10 pb-20 sm:px-6 md:pt-16">
         <div className="mx-auto max-w-2xl text-center">
-          <h1 className="text-[32px] leading-tight font-bold tracking-tight sm:text-5xl">{m.premium.title}</h1>
+          <h1 className="text-[32px] leading-tight font-display font-medium tracking-[-0.01em] sm:text-5xl">{m.premium.title}</h1>
           <p className="mt-3 text-[17px] text-muted-foreground">{m.premium.tagline}</p>
         </div>
         <PricingTable

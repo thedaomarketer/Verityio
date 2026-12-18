@@ -94,7 +94,7 @@ export default async function BudgetPage() {
 
   const heading = (
     <div>
-      <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.budget.title}</h1>
+      <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.budget.title}</h1>
       <p className="text-sm text-muted-foreground">{m.budget.subtitle}</p>
     </div>
   );
@@ -137,7 +137,7 @@ export default async function BudgetPage() {
           <h2 className="text-sm font-medium text-white/75">{m.budget.spentThisMonth}</h2>
           <AmountsToggle tone="dark" className="-mt-2.5 -mr-2" />
         </div>
-        <p className="mt-1 text-[40px] leading-none font-bold tracking-tight tabular-nums md:text-5xl">
+        <p className="mt-1 text-[40px] leading-none font-display font-medium tracking-[-0.01em] tabular-nums md:text-5xl">
           <Amount value={money(data.spentCents)} />
         </p>
         <p className="mt-1.5 text-xs text-white/70">

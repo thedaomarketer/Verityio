@@ -16,7 +16,7 @@ export default async function AssistantPage() {
   if (!isAssistantConfigured()) {
     return (
       <div className="space-y-4">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.assistant.title}</h1>
+        <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.assistant.title}</h1>
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
             <Sparkles className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -30,7 +30,7 @@ export default async function AssistantPage() {
   if (!(await hasFeature(ctx.userId, "assistant"))) {
     return (
       <div className="space-y-4">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.assistant.title}</h1>
+        <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.assistant.title}</h1>
         <PremiumUpsell feature="assistant" />
       </div>
     );
@@ -62,7 +62,7 @@ export default async function AssistantPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.assistant.title}</h1>
+      <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.assistant.title}</h1>
       <AssistantChat
         initialConversationId={conversation?.id ?? null}
         initialMessages={initialMessages}

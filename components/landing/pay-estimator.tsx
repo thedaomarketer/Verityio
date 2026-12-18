@@ -46,7 +46,7 @@ export function PayEstimator() {
     <div className="grid gap-6 rounded-[32px] bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_40px_rgb(0_0_0/0.06)] sm:p-8 lg:grid-cols-2 lg:gap-10">
       <div className="space-y-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{e.title}</h2>
+          <h2 className="text-2xl font-display font-medium tracking-[-0.01em] sm:text-3xl">{e.title}</h2>
           <p className="mt-2 text-muted-foreground">{e.body}</p>
         </div>
 
@@ -135,7 +135,7 @@ export function PayEstimator() {
       <div className="flex flex-col justify-between gap-6 rounded-3xl bg-muted/60 p-5 sm:p-6">
         <div aria-live="polite">
           <p className="text-sm text-muted-foreground">{e.gross}</p>
-          <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums sm:text-6xl">
+          <p className="mt-1 text-5xl font-display font-medium tracking-[-0.01em] tabular-nums sm:text-6xl">
             {formatCents(result.totalEarningsCents, currency, intl)}
           </p>
           <div aria-hidden="true" className="mt-5 flex h-3 overflow-hidden rounded-full bg-card">

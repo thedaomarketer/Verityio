@@ -64,10 +64,6 @@ export function LiveDemo() {
 
   return (
     <div role="group" aria-label={d.label} className="relative mx-auto w-[280px] sm:w-[300px]">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(0_113_227/0.25),transparent)] blur-2xl"
-      />
       <p className="mb-3 text-center text-xs font-medium text-muted-foreground">{d.tryIt}</p>
       <div className="rounded-[48px] bg-[#1c1c1e] p-3 shadow-[0_30px_80px_rgb(0_0_0/0.25)]">
         <div className="relative overflow-hidden rounded-[38px] bg-background px-4 pt-10 pb-6">
@@ -92,7 +88,7 @@ export function LiveDemo() {
               />
               {statusText}
             </p>
-            <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums">
+            <p className="mt-1 text-3xl font-display font-medium tracking-[-0.01em] tabular-nums">
               {state === "break" ? formatHms(breakSeconds) : formatHms(paidSeconds)}
             </p>
             {state === "done" && (

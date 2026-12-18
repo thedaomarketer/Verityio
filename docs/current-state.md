@@ -97,7 +97,9 @@ for what's next.
   testimonials. The phone mockup in the hero is a static illustration.
 - **iOS-style design system**: grouped-gray background with white inset
   cards, Apple's accessible system blue/red/green (each >= 4.5:1 on white),
-  SF Pro on Apple devices (Geist elsewhere), capsule buttons with press
+  Instrument Sans for interface text and Newsreader (serif, `font-display`)
+  for page titles and headline money figures, both with tabular figures;
+  no gradient text or colour washes; capsule buttons with press
   feedback, frosted-glass header/sidebar/tab bar (`glass` utility in
   `app/globals.css`), iOS switches and segmented tabs, and dialogs that
   present as swipe-style bottom sheets with a grabber on phones. Inputs use

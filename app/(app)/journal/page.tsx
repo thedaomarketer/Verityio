@@ -24,7 +24,7 @@ export default async function JournalPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.journal.title}</h1>
+          <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.journal.title}</h1>
           <p className="text-sm text-muted-foreground">{m.journal.subtitle}</p>
         </div>
         <CreateEntryDialog jobs={jobs ?? []} timezone={ctx.timezone} />

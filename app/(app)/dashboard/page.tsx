@@ -40,7 +40,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">
+        <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">
           {firstName ? fmt(m.dashboard.greetingWithName, { greeting, name: firstName }) : greeting}
         </h1>
         <p className="text-sm text-muted-foreground">{dateLabel}</p>

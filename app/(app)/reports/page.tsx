@@ -96,7 +96,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.reports.title}</h1>
+          <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.reports.title}</h1>
           <p className="text-sm text-muted-foreground">{rangeLabel}</p>
         </div>
         <div className="print-hidden flex flex-wrap gap-2">

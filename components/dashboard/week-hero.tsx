@@ -38,7 +38,7 @@ export function WeekHero({
           </Link>
         </div>
       </div>
-      <p className="mt-1 text-[40px] leading-none font-bold tracking-tight tabular-nums md:text-5xl">
+      <p className="mt-1 text-[40px] leading-none font-display font-medium tracking-[-0.01em] tabular-nums md:text-5xl">
         <Amount value={earnings} />
       </p>
       <p className="mt-1.5 text-xs text-white/70">{earningsLabel}</p>

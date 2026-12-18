@@ -40,7 +40,7 @@ export default async function TaxesPage() {
     <div className="max-w-2xl space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.taxes.title}</h1>
+          <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.taxes.title}</h1>
           <p className="text-sm text-muted-foreground">{m.taxes.subtitle}</p>
         </div>
         {/* Hides every pay and tax amount on this page (and everywhere else balances are masked). */}

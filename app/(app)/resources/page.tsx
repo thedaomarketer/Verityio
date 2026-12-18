@@ -16,7 +16,7 @@ export default async function ResourcesPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.resources.title}</h1>
+        <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.resources.title}</h1>
         <p className="text-sm text-muted-foreground">{m.resources.subtitle}</p>
       </div>
       <ResourcesBrowser defaultCountry={region?.country ?? "CA"} />

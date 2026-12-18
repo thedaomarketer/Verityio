@@ -114,7 +114,7 @@ export default async function ReportBreakdownPage({
         >
           <ChevronLeft className="size-5" aria-hidden="true" /> {m.reports.title}
         </Link>
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{titles[metric]}</h1>
+        <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{titles[metric]}</h1>
         <p className="text-sm text-muted-foreground">{rangeLabel}</p>
         <p className="mt-3 text-[40px] leading-none font-bold tracking-tight tabular-nums">{headline[metric]}</p>
         {(metric === "earnings" || metric === "rate") && <p className="mt-1 text-xs text-muted-foreground">{m.reports.beforeDeductions}</p>}

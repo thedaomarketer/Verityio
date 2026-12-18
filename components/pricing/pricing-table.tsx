@@ -209,7 +209,7 @@ function PlanCard({
       </div>
       <p className="mt-1 min-h-10 text-sm text-muted-foreground">{tagline}</p>
       <p className="mt-4 flex items-baseline gap-1">
-        <span className="text-4xl font-bold tracking-tight tabular-nums">{price}</span>
+        <span className="text-4xl font-display font-medium tracking-[-0.01em] tabular-nums">{price}</span>
         {per && <span className="text-sm text-muted-foreground">{per}</span>}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">{priceNote}</p>

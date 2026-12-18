@@ -44,7 +44,7 @@ export default async function ExpensesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.expenses.title}</h1>
+        <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.expenses.title}</h1>
         <CreateExpenseDialog jobs={jobs ?? []} timezone={ctx.timezone} userId={ctx.userId} canScan={canScan} />
       </div>
 
@@ -53,7 +53,7 @@ export default async function ExpensesPage() {
           <CardTitle className="text-base">{m.common.thisMonth}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="mb-3 text-3xl font-semibold tabular-nums">
+          <p className="mb-3 font-display text-3xl font-medium tabular-nums">
             {formatCents(monthTotalCents, ctx.currency, intl)}
           </p>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">

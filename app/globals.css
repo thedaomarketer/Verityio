@@ -127,21 +127,18 @@
   --color-chart-surface: var(--chart-surface);
   --color-chart-grid: var(--chart-grid);
   --color-chart-axis: var(--chart-axis);
-  /* SF Pro on Apple devices, Geist everywhere else. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-geist-sans), system-ui,
-    sans-serif;
-  --font-mono: var(--font-geist-mono);
+  /* Instrument Sans for the interface; Newsreader (serif) for titles and headline figures. */
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
 }
 
 /*
- * Premium "hero" surface: a deep ink-to-blue gradient for the one card a
+ * Premium "hero" surface: a deep ink gradient for the one card a
  * screen leads with (the week's earnings, the Premium plan). White text on
- * it clears WCAG AA everywhere along the gradient (darkest stop #0b1220,
- * lightest #0a4fb0: 7.9:1).
+ * it is well past WCAG AAA (lightest stop #141c2e: 16:1).
  */
 @utility hero-surface {
-  background-image: radial-gradient(120% 140% at 100% 0%, rgb(0 113 227 / 0.55), transparent 55%),
-    linear-gradient(135deg, #0b1220 0%, #10213f 55%, #0a4fb0 130%);
+  background-image: linear-gradient(160deg, #141c2e 0%, #0b1220 100%);
   color: #ffffff;
 }
 
@@ -159,10 +156,6 @@
   body {
     @apply bg-background text-foreground antialiased;
     -webkit-tap-highlight-color: transparent;
-    /* A faint blue wash at the top of every screen; fixed so it never scrolls into a band. */
-    background-image: radial-gradient(90% 420px at 50% -120px, rgb(0 113 227 / 0.07), transparent);
-    background-attachment: fixed;
-    background-repeat: no-repeat;
   }
   /* Hide the scrollbar on horizontal carousels (still scrollable by touch, wheel and keyboard). */
   .no-scrollbar {

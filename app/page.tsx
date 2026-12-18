@@ -71,11 +71,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
 
   return (
     <div className="relative flex min-h-svh flex-col overflow-x-clip">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-[radial-gradient(60%_50%_at_20%_0%,rgb(0_113_227/0.14),transparent),radial-gradient(50%_45%_at_85%_10%,rgb(137_68_171/0.12),transparent)]"
-      />
-
       <SiteHeader signInHref={signInHref} />
 
       <main className="flex-1">
@@ -85,12 +80,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
               <span className="size-1.5 rounded-full bg-success" />
               {t.badge}
             </span>
-            <h1 className="mt-5 text-[44px] leading-[1.05] font-bold tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="mt-5 text-[44px] leading-[1.05] font-display font-medium tracking-[-0.01em] sm:text-6xl lg:text-7xl">
               {t.heroLine1}
               <br />
               {t.heroLine2}
               <br />
-              <span className="bg-gradient-to-r from-[#0071e3] to-[#8944ab] bg-clip-text text-transparent">
+              <span className="text-muted-foreground italic">
                 {t.heroLine3}
               </span>
             </h1>
@@ -119,7 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
 
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{t.featuresTitle}</h2>
+            <h2 className="text-3xl font-display font-medium tracking-[-0.01em] sm:text-4xl">{t.featuresTitle}</h2>
             <p className="mt-3 text-muted-foreground">{t.featuresBody}</p>
           </div>
           <Reveal className="mt-10 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
@@ -144,7 +139,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
 
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <Reveal className="rounded-[32px] bg-[#1c1c1e] px-6 py-12 text-white sm:px-12">
-            <h2 className="max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">{t.privacyTitle}</h2>
+            <h2 className="max-w-xl text-3xl font-display font-medium tracking-[-0.01em] sm:text-4xl">{t.privacyTitle}</h2>
             <p className="mt-3 max-w-xl text-white/70">{t.privacyBody}</p>
             <div className="mt-10 grid gap-8 sm:grid-cols-3">
               {PRIVACY_POINTS.map((point) => (
@@ -160,7 +155,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
 
         <section className="mx-auto max-w-6xl px-4 pt-8 pb-24 text-center sm:px-6">
           <BrandMark className="mx-auto size-16" />
-          <h2 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">{t.ctaTitle}</h2>
+          <h2 className="mt-6 text-3xl font-display font-medium tracking-[-0.01em] sm:text-4xl">{t.ctaTitle}</h2>
           <p className="mt-3 text-muted-foreground">{t.ctaBody}</p>
           <Button asChild size="lg" className="mt-8">
             <Link href="/register">

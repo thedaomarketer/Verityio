@@ -24,7 +24,7 @@ export default async function MileagePage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{m.mileage.title}</h1>
+        <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{m.mileage.title}</h1>
         <CreateMileageDialog jobs={jobs ?? []} timezone={ctx.timezone} />
       </div>
       <Card>

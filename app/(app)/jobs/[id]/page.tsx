@@ -52,7 +52,7 @@ export default async function JobDetailPage({
         <div className="flex items-center gap-3">
           <span className="size-4 rounded-full" style={{ backgroundColor: job.color }} />
           <div>
-            <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-3xl">{job.name}</h1>
+            <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em] md:text-3xl">{job.name}</h1>
             {job.job_title && <p className="text-sm text-muted-foreground">{job.job_title}</p>}
           </div>
           {!job.is_active && <Badge variant="secondary">{m.jobs.archived}</Badge>}

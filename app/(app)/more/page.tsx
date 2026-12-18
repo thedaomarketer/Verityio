@@ -38,7 +38,7 @@ export default async function MorePage() {
   const { m } = await getI18n();
   return (
     <div className="space-y-6 md:hidden">
-      <h1 className="text-[28px] leading-tight font-bold tracking-tight">{m.nav.more}</h1>
+      <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em]">{m.nav.more}</h1>
       <Group m={m} items={NAV_ITEMS.filter((item) => !item.mobile)} />
       <Group m={m} items={[...SECONDARY_NAV_ITEMS, HELP_ITEM]} />
       <BrandCredit className="text-center" />
