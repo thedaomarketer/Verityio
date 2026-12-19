@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Resources merged into Help; keep old links and bookmarks working.
+  async redirects() {
+    return [{ source: "/resources", destination: "/help", permanent: true }];
+  },
   experimental: {
     serverActions: {
       // Receipt scans send a downsized photo (or a small PDF) to a server

@@ -17,16 +17,11 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    // Long-press the app icon (Android and desktop) to jump straight to these.
     shortcuts: [
-      {
-        name: "Clock in",
-        url: "/time",
-        description: "Start a shift",
-      },
-      {
-        name: "Dashboard",
-        url: "/dashboard",
-      },
+      { name: "Clock in or out", short_name: "Clock", url: "/time", description: "Start or finish your shift" },
+      { name: "Log a shift", short_name: "Log shift", url: "/time?new=shift", description: "Add a completed shift" },
+      { name: "Add expense", short_name: "Expense", url: "/expenses?new=1", description: "Record a work cost" },
     ],
   };
 }

@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { ChevronRight, HelpCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { getI18n } from "@/lib/i18n/server";
 import { BrandCredit } from "@/components/brand-credit";
 import type { Messages } from "@/lib/i18n/messages/en";
 import { NAV_ITEMS, SECONDARY_NAV_ITEMS, type NavItem } from "@/components/app-shell/nav-items";
-
-const HELP_ITEM: NavItem = { href: "/help", label: "help", icon: HelpCircle };
 
 function Group({ items, m }: { items: NavItem[]; m: Messages }) {
   return (
@@ -40,7 +38,7 @@ export default async function MorePage() {
     <div className="space-y-6 md:hidden">
       <h1 className="text-[28px] leading-tight font-display font-medium tracking-[-0.01em]">{m.nav.more}</h1>
       <Group m={m} items={NAV_ITEMS.filter((item) => !item.mobile)} />
-      <Group m={m} items={[...SECONDARY_NAV_ITEMS, HELP_ITEM]} />
+      <Group m={m} items={SECONDARY_NAV_ITEMS} />
       <BrandCredit className="text-center" />
     </div>
   );

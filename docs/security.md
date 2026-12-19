@@ -66,6 +66,21 @@ public), so `handle_new_user()` validates it itself and falls back to
 `UTC`/`en` rather than trusting it -- this was tested with a malformed zone
 against the live database.
 
+## Clock taps saved offline
+
+A clock-in, clock-out or break tap made with no signal carries the time the
+phone recorded. That is client input, so the server bounds it before writing
+(`lib/calculations/punch-time.ts`, called from every action in
+`lib/actions/shifts.ts`): it must be an absolute instant with an offset, no
+more than 2 minutes ahead of the server (drift is clamped to "now"), no more
+than 24 hours old, and not before the shift or break it closes. A late
+clock-in is also checked for overlap with shifts recorded since. Anything
+outside those limits is refused, so the worst a wrong or tampered device
+clock can do is shift a punch within the last day, and every such row's
+audit entry records `recorded_offline`, `recorded_at` and `synced_at`. Taps
+made with a signal still use only the server's clock. The queue lives in the
+phone's `localStorage` and holds ids and timestamps only.
+
 ## Push notifications and the scheduler
 
 - A device only receives an account's reminders if that account linked it

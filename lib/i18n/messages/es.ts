@@ -48,12 +48,12 @@ export const es: Messages = {
 
   nav: {
     primary: "Principal",
-    dashboard: "Panel",
+    dashboard: "Inicio",
     dashboardTab: "Inicio",
     time: "Tiempo",
     calendar: "Calendario",
     jobs: "Trabajos",
-    journal: "Diario",
+    journal: "Notas",
     expenses: "Gastos",
     mileage: "Kilometraje",
     reports: "Informes",
@@ -65,6 +65,9 @@ export const es: Messages = {
     more: "Más",
     budget: "Presupuesto",
     premium: "Planes",
+    money: "Dinero",
+    shifts: "Turnos",
+    sections: "Secciones",
   },
 
   header: {
@@ -75,6 +78,19 @@ export const es: Messages = {
     logOut: "Cerrar sesión",
   },
 
+  /** Clock taps saved on the phone with no signal (see lib/offline/punch-queue.ts). */
+  offlinePunches: {
+    savedOffline: "Sin señal. Guardado en este teléfono; se añadirá con la hora en que fichaste cuando vuelvas a tener conexión.",
+    pendingOne: "1 fichaje guardado en este teléfono",
+    pendingMany: "{count} fichajes guardados en este teléfono",
+    pendingHint: "Se añadirán a la hora en que fichaste en cuanto vuelvas a tener conexión.",
+    syncNow: "Sincronizar",
+    syncing: "Sincronizando…",
+    synced: "Fichajes sin conexión añadidos a tu registro.",
+    dependencyFailed: "Omitido porque el fichaje anterior no se añadió.",
+    savedOfflineBadge: "Sin conexión",
+  },
+
   createMenu: {
     create: "Crear",
     title: "Crear",
@@ -83,12 +99,8 @@ export const es: Messages = {
     logShiftDescription: "Agrega manualmente un turno terminado",
     addExpense: "Agregar gasto",
     addExpenseDescription: "Registra un gasto de trabajo",
-    addMileage: "Agregar kilometraje",
-    addMileageDescription: "Registra un viaje de trabajo",
-    journalEntry: "Nueva entrada del diario",
-    journalEntryDescription: "Anota una tarea, un problema o una instrucción",
-    addJob: "Agregar un trabajo",
-    addJobDescription: "Registra el tiempo de un nuevo empleador o encargo",
+    clockIn: "Fichar entrada o salida",
+    clockInDescription: "Empieza o termina tu turno",
   },
 
   pwa: {
@@ -129,13 +141,8 @@ export const es: Messages = {
     upcoming: "Próximos",
     noUpcoming: "No hay turnos programados.",
     shift: "Turno",
-    weekProgressTitle: "Semana en curso",
-    weekProgress: "{worked} de {threshold}",
     untilOvertime: "{remaining} para las horas extra",
     inOvertime: "{extra} de horas extra, pagadas a tu tarifa de horas extra",
-    recentActivity: "Actividad reciente",
-    nothingRecorded: "Aún no hay nada registrado.",
-    completedShift: "Turno completado",
     nextPayday: "Próximo pago",
     estEarningsHint: "Ganancias estimadas, antes de impuestos y deducciones",
     hoursWorked: "Horas",
@@ -253,7 +260,7 @@ export const es: Messages = {
   },
 
   journal: {
-    title: "Diario",
+    title: "Notas",
     subtitle: "Tu cronología de evidencia laboral.",
     addEntry: "Agregar entrada",
     addEntryTitle: "Agregar una entrada al diario",
@@ -776,7 +783,8 @@ export const es: Messages = {
   },
 
   help: {
-    title: "Ayuda",
+    faqTitle: "Preguntas frecuentes",
+    title: "Ayuda y recursos",
     faqs: [
       {
         q: "¿Cómo se calculan las horas extra?",
@@ -1038,6 +1046,9 @@ export const es: Messages = {
     mustSignIn: "Debes iniciar sesión.",
     invalidInput: "Revisa los datos indicados e inténtalo de nuevo.",
     alreadyClockedIn: "Ya marcaste entrada en otro turno. Marca la salida primero.",
+    punchTooOld: "Ese fichaje se guardó en tu teléfono hace más de un día, así que no se añadió. Añade el turno manualmente.",
+    punchTimeInvalid: "La hora guardada en este teléfono no parece correcta, así que el fichaje no se añadió. Revisa el reloj del teléfono.",
+    punchBeforeStart: "Ese fichaje es anterior al turno o la pausa que cierra, así que no se añadió.",
     clockInFailed: "No pudimos marcar tu entrada. Inténtalo de nuevo.",
     clockOutFailed: "No pudimos marcar tu salida. Inténtalo de nuevo.",
     alreadyOnBreak: "Ya estás en un descanso.",

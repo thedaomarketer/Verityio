@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Play, Plus } from "lucide-react";
 import { toast } from "sonner";
 
-import { clockInAction } from "@/lib/actions/shifts";
+import { usePunch } from "./use-punch";
 import { useI18n } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +27,7 @@ export function ClockInCard({ jobs }: { jobs: Job[] }) {
   const [jobId, setJobId] = useState(jobs[0]?.id ?? "");
   const [isPending, startTransition] = useTransition();
   const { m } = useI18n();
+  const punch = usePunch();
 
   if (jobs.length === 0) {
     return (
@@ -71,9 +72,9 @@ export function ClockInCard({ jobs }: { jobs: Job[] }) {
           disabled={!jobId || isPending}
           onClick={() =>
             startTransition(async () => {
-              const result = await clockInAction(jobId);
-              if (result.error) toast.error(result.error);
-              else toast.success(m.time.clockedIn);
+              const job = jobs.find((j) => j.id === jobId);
+              const result = await punch({ kind: "clock_in", jobId, jobName: job?.name });
+              if (result.ok && !result.queued) toast.success(m.time.clockedIn);
             })
           }
         >

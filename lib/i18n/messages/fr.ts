@@ -48,12 +48,12 @@ export const fr: Messages = {
 
   nav: {
     primary: "Principale",
-    dashboard: "Tableau de bord",
+    dashboard: "Accueil",
     dashboardTab: "Accueil",
     time: "Temps",
     calendar: "Calendrier",
     jobs: "Emplois",
-    journal: "Journal",
+    journal: "Notes",
     expenses: "Dépenses",
     mileage: "Kilométrage",
     reports: "Rapports",
@@ -65,6 +65,9 @@ export const fr: Messages = {
     more: "Plus",
     budget: "Budget",
     premium: "Forfaits",
+    money: "Argent",
+    shifts: "Quarts",
+    sections: "Sections",
   },
 
   header: {
@@ -75,6 +78,19 @@ export const fr: Messages = {
     logOut: "Se déconnecter",
   },
 
+  /** Clock taps saved on the phone with no signal (see lib/offline/punch-queue.ts). */
+  offlinePunches: {
+    savedOffline: "Pas de réseau. Enregistré sur ce téléphone ; ce sera ajouté à l'heure du pointage dès votre retour en ligne.",
+    pendingOne: "1 pointage enregistré sur ce téléphone",
+    pendingMany: "{count} pointages enregistrés sur ce téléphone",
+    pendingHint: "Ils seront ajoutés aux heures où vous avez pointé dès votre retour en ligne.",
+    syncNow: "Synchroniser",
+    syncing: "Synchronisation…",
+    synced: "Pointages hors ligne ajoutés à votre dossier.",
+    dependencyFailed: "Ignoré, car le pointage précédent n'a pas été ajouté.",
+    savedOfflineBadge: "Hors ligne",
+  },
+
   createMenu: {
     create: "Créer",
     title: "Créer",
@@ -83,12 +99,8 @@ export const fr: Messages = {
     logShiftDescription: "Ajouter manuellement un quart terminé",
     addExpense: "Ajouter une dépense",
     addExpenseDescription: "Noter une dépense liée au travail",
-    addMileage: "Ajouter du kilométrage",
-    addMileageDescription: "Noter un déplacement pour le travail",
-    journalEntry: "Nouvelle entrée de journal",
-    journalEntryDescription: "Noter une tâche, un problème ou une consigne",
-    addJob: "Ajouter un emploi",
-    addJobDescription: "Suivre le temps pour un nouvel employeur ou contrat",
+    clockIn: "Pointer l'arrivée ou le départ",
+    clockInDescription: "Commencer ou terminer votre quart",
   },
 
   pwa: {
@@ -129,13 +141,8 @@ export const fr: Messages = {
     upcoming: "À venir",
     noUpcoming: "Aucun quart prévu.",
     shift: "Quart",
-    weekProgressTitle: "Semaine en cours",
-    weekProgress: "{worked} sur {threshold}",
     untilOvertime: "{remaining} avant les heures sup.",
     inOvertime: "{extra} d'heures sup., payées au taux majoré",
-    recentActivity: "Activité récente",
-    nothingRecorded: "Rien d'enregistré pour l'instant.",
-    completedShift: "Quart terminé",
     nextPayday: "Prochaine paie",
     estEarningsHint: "Gains estimés, avant impôts et retenues",
     hoursWorked: "Heures",
@@ -252,7 +259,7 @@ export const fr: Messages = {
   },
 
   journal: {
-    title: "Journal",
+    title: "Notes",
     subtitle: "Votre chronologie de preuves de travail.",
     addEntry: "Ajouter une entrée",
     addEntryTitle: "Ajouter une entrée de journal",
@@ -776,7 +783,8 @@ export const fr: Messages = {
   },
 
   help: {
-    title: "Aide",
+    faqTitle: "Questions fréquentes",
+    title: "Aide et ressources",
     faqs: [
       {
         q: "Comment les heures supplémentaires sont-elles calculées?",
@@ -1038,6 +1046,9 @@ export const fr: Messages = {
     mustSignIn: "Vous devez être connecté.",
     invalidInput: "Vérifiez les renseignements indiqués et réessayez.",
     alreadyClockedIn: "Vous avez déjà pointé votre arrivée pour un autre quart. Pointez d'abord votre départ.",
+    punchTooOld: "Ce pointage a été enregistré sur votre téléphone il y a plus d'un jour, il n'a donc pas été ajouté. Ajoutez le quart manuellement.",
+    punchTimeInvalid: "L'heure enregistrée sur ce téléphone semble incorrecte, le pointage n'a donc pas été ajouté. Vérifiez l'horloge du téléphone.",
+    punchBeforeStart: "Ce pointage est antérieur au quart ou à la pause qu'il termine, il n'a donc pas été ajouté.",
     clockInFailed: "Impossible de pointer votre arrivée. Veuillez réessayer.",
     clockOutFailed: "Impossible de pointer votre départ. Veuillez réessayer.",
     alreadyOnBreak: "Vous êtes déjà en pause.",

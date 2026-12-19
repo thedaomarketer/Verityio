@@ -2,18 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HelpCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/client";
-import { NAV_ITEMS, SECONDARY_NAV_ITEMS } from "./nav-items";
+import { isNavItemActive, NAV_ITEMS, SECONDARY_NAV_ITEMS } from "./nav-items";
 import { CreateMenu } from "./create-menu";
 import { APP_NAME } from "@/lib/brand";
 import { BrandMark } from "@/components/brand-mark";
-
-function isActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -35,7 +30,7 @@ export function SidebarNav() {
             href={item.href}
             className={cn(
               "flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-              isActive(pathname, item.href)
+              isNavItemActive(pathname, item)
                 ? "bg-primary/10 font-semibold text-primary"
                 : "text-foreground/80 hover:bg-black/[0.04]"
             )}
@@ -52,7 +47,7 @@ export function SidebarNav() {
             href={item.href}
             className={cn(
               "flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-              isActive(pathname, item.href)
+              isNavItemActive(pathname, item)
                 ? "bg-primary/10 font-semibold text-primary"
                 : "text-foreground/80 hover:bg-black/[0.04]"
             )}
@@ -61,13 +56,6 @@ export function SidebarNav() {
             {m.nav[item.label]}
           </Link>
         ))}
-        <Link
-          href="/help"
-          className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-black/[0.04]"
-        >
-          <HelpCircle className="size-[18px]" />
-          {m.nav.help}
-        </Link>
       </div>
     </aside>
   );

@@ -106,15 +106,32 @@ for what's next.
   16px text on mobile so iOS Safari doesn't auto-zoom on focus;
   `viewport-fit=cover` + `env(safe-area-inset-*)` padding keep bars clear of
   the notch and home indicator.
-- **Quick-create menu**: a floating "+" button in the center of the mobile
-  tab bar (an equal-width five-column grid, so it sits exactly at the
-  screen's center; Calendar moved to the More screen to keep two tabs per
-  side) and a "Create" button at
-  the top of the desktop sidebar (`components/app-shell/create-menu.tsx`)
-  open a sheet of shortcuts -- log a shift, add an expense, add mileage, new
-  journal entry, add a job -- that deep-link to the page owning that create
-  dialog via a `?new=` param (`hooks/use-auto-open.ts`), so the dialog opens
-  automatically without duplicating any form/validation logic.
+- **Navigation (four destinations)**: Home, Time, Money and Reports, plus
+  More (Pay & Taxes, Jobs, Plans, Settings, Help). Related pages are
+  section tabs inside a destination rather than separate menu entries:
+  Time = Shifts / Calendar / Notes, Money = Expenses / Mileage / Budget
+  (`SECTION_TABS` in `components/app-shell/nav-items.ts`, rendered by the
+  `(time)` and `(money)` route-group layouts, so URLs are unchanged).
+  Resources were merged into Help (`/resources` permanently redirects to
+  `/help` in `next.config.ts`). The mobile tab bar has five equal tabs with
+  the round "+" button beside it.
+- **Quick-create menu**: the "+" button (mobile) and "Create" (desktop
+  sidebar) open a short list of the three everyday actions -- clock in or
+  out, log a shift, add an expense -- each deep-linking to the page that
+  owns the form via a `?new=` param (`hooks/use-auto-open.ts`).
+- **Clocking with no signal**: clock in, clock out and break taps that
+  can't reach the server are saved on the phone with the time they were
+  made (`lib/offline/punch-queue.ts`, `components/time/use-punch.ts`) and
+  replayed in order when the phone is back online (`PunchSync` in the app
+  layout: on reconnect, on opening the app, every 30 s while any wait, or
+  "Sync now"). The server accepts a phone-recorded time only within limits
+  (`lib/calculations/punch-time.ts`: not in the future beyond 2 minutes of
+  clock drift, not older than 24 hours, not before the shift or break it
+  closes), checks overlap for a late clock-in, and marks the audit row
+  `recorded_offline`. A tap rejected by the server is dropped with its
+  error (and so are taps that depended on it); a signed-out session keeps
+  them for later. The offline screen can also clock, using the last shift
+  and jobs the phone saw.
 - **Language & time zone**: the whole app (every page, dialog, toast,
   validation and server error, CSV header, and the AI assistant's replies)
   is available in **English, French, and Spanish**, with dates, numbers,
@@ -163,10 +180,11 @@ exercise the authenticated app directly.
   a pay estimator (rate, hours, overtime threshold and multiplier) runs the
   real `calculateEarnings` in integer cents. Sections fade in on scroll,
   except with reduced motion.
-- **Dashboard interactions**: metric tiles link to the page behind the
-  number, and a "Week so far" bar shows progress toward the default overtime
-  threshold (overflow in the overtime colour).
-- **Resources** (`/resources`, under More): official, free links for taxes,
+- **Home**: the clock card, this week's hero card (estimated earnings,
+  hours, overtime, today, and a thin bar toward the default overtime
+  threshold), the next payday and what's coming up. Recent activity lives
+  on Time and Notes instead.
+- **Resources** (on the Help page; `/resources` redirects there): official, free links for taxes,
   pay and rights, benefits and safety, for Canada or the US (defaulting to
   the Pay & Taxes country), plus a "Tax time" panel pointing at the user's
   own CSV exports, tax estimate and full data export. Every link was checked
@@ -219,10 +237,9 @@ exercise the authenticated app directly.
   free plan), Save as PDF (print stylesheet) and CSV exports with Plus.
 - **Look and feel**: a dark "hero" card leads the dashboard (this week's
   estimated earnings, hours, overtime, today), glossy app icon, softer
-  layered card shadows, a faint blue page wash. The AI assistant is a
-  gradient sparkle icon in the header instead of a nav item. The **+**
-  button opens a swipeable carousel of the four everyday actions (log a
-  shift, expense, mileage, journal note); "Add a job" lives on Jobs.
+  layered card shadows. The AI assistant is a sparkle icon in the header
+  instead of a nav item. The **+** button opens a short list of the three
+  everyday actions; "Add a job" lives on Jobs.
 - **Overtime is per workweek everywhere**: pay periods, the tax income
   estimate, month totals, Reports ranges and Budget earnings now use
   `summarizeRangeByJob` (`lib/calculations/range-summary.ts`): shifts are

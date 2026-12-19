@@ -37,7 +37,6 @@ export async function getDashboardData() {
     activeShift,
     rangeShifts,
     upcomingShifts,
-    { data: journalEntries },
     paydays,
     regionHolidays,
   ] = await Promise.all([
@@ -58,12 +57,6 @@ export async function getDashboardData() {
         week.end > month.end ? week.end : month.end
       ),
       getUpcomingShifts(ctx.userId, 5),
-      supabase
-        .from("journal_entries")
-        .select("*, job:jobs(name, color)")
-        .eq("user_id", ctx.userId)
-        .order("event_at", { ascending: false })
-        .limit(5),
       getUpcomingPaydays(ctx.userId, ctx.timezone),
       // This year and next, so a window crossing New Year still works.
       getHolidayRegion(supabase, ctx.userId).then((holidayRegion) =>
@@ -72,12 +65,6 @@ export async function getDashboardData() {
     ]);
 
   const jobRates = jobRatesFrom(jobs ?? []);
-
-  const within = (bounds: { start: Date; end: Date }) =>
-    rangeShifts.filter(
-      (s) => s.actual_start && s.actual_start >= bounds.start.toISOString() && s.actual_start < bounds.end.toISOString()
-    );
-  const monthShifts = within(month);
 
   const toShiftInput = (shifts: typeof rangeShifts) =>
     shifts
@@ -88,7 +75,6 @@ export async function getDashboardData() {
         end: s.actual_end,
         breaks: s.breaks.map((b) => ({ startedAt: b.started_at, endedAt: b.ended_at, isPaid: b.is_paid })),
       }));
-
 
   // Overtime is weekly, so today's and the month's totals are split per
   // workweek with the earlier days of each week counted (the fetch covers the
@@ -108,8 +94,6 @@ export async function getDashboardData() {
     weekTotals,
     monthTotals,
     upcomingShifts,
-    journalEntries: journalEntries ?? [],
-    recentCompletedShifts: monthShifts.filter((s) => s.status === "completed").slice(0, 5),
     nextPayday: paydays[0] ?? null,
     upcomingHolidays: upcomingHolidays(regionHolidays, today, 30).slice(0, 2),
     /** The default weekly overtime threshold (jobs may set their own). */

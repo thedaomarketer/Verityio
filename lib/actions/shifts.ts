@@ -9,6 +9,8 @@ import { getI18n } from "@/lib/i18n/server";
 import { validationMessage } from "@/lib/i18n/validation";
 import { manualShiftSchema } from "@/lib/validation/shifts";
 import {
+  resolvePunchTime,
+  type PunchTimeRejection,
   resolveLocalShiftRange,
   shiftsOverlap,
   validateBreakWithinShift,
@@ -19,13 +21,43 @@ export interface ActionResult {
   error?: string;
 }
 
-export async function clockInAction(jobId: string): Promise<ActionResult> {
+/** Clock-in and break-start also return the new row's id, so taps queued offline can refer to it. */
+export interface PunchResult extends ActionResult {
+  id?: string;
+}
+
+type Messages = Awaited<ReturnType<typeof getI18n>>["m"];
+
+function punchError(m: Messages, reason: PunchTimeRejection): string {
+  if (reason === "too_old") return m.errors.punchTooOld;
+  if (reason === "before_start") return m.errors.punchBeforeStart;
+  return m.errors.punchTimeInvalid;
+}
+
+/** Marks rows written from a tap that was saved on the phone while it had no signal. */
+function offlineNote(at: Date, recordedOffline: boolean) {
+  return recordedOffline ? { recorded_offline: true, recorded_at: at.toISOString(), synced_at: new Date().toISOString() } : null;
+}
+
+function revalidateTime() {
+  revalidatePath("/dashboard");
+  revalidatePath("/time");
+}
+
+/**
+ * `recordedAt` is only sent for a tap queued offline (see
+ * `lib/offline/punch-queue.ts`); otherwise the server's clock is used.
+ */
+export async function clockInAction(jobId: string, recordedAt?: string): Promise<PunchResult> {
   const { m } = await getI18n();
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: m.errors.mustSignIn };
+
+  const time = resolvePunchTime(recordedAt, new Date());
+  if (!time.ok) return { error: punchError(m, time.reason) };
 
   const { data: existingActive } = await supabase
     .from("shifts")
@@ -38,9 +70,14 @@ export async function clockInAction(jobId: string): Promise<ActionResult> {
     return { error: m.errors.alreadyClockedIn };
   }
 
+  // A late-synced clock-in starts in the past, so it must not land inside a shift recorded since.
+  if (time.recordedOffline && (await overlapsExistingShift(supabase, user.id, time.at, null))) {
+    return { error: m.errors.overlap };
+  }
+
   const { data, error } = await supabase
     .from("shifts")
-    .insert({ user_id: user.id, job_id: jobId, actual_start: new Date().toISOString(), status: "active" })
+    .insert({ user_id: user.id, job_id: jobId, actual_start: time.at.toISOString(), status: "active" })
     .select("id")
     .single();
 
@@ -48,14 +85,19 @@ export async function clockInAction(jobId: string): Promise<ActionResult> {
     return { error: m.errors.clockInFailed };
   }
 
-  await logAudit({ userId: user.id, entityType: "shift", entityId: data.id, action: "clocked_in" });
+  await logAudit({
+    userId: user.id,
+    entityType: "shift",
+    entityId: data.id,
+    action: "clocked_in",
+    newData: offlineNote(time.at, time.recordedOffline),
+  });
 
-  revalidatePath("/dashboard");
-  revalidatePath("/time");
-  return {};
+  revalidateTime();
+  return { id: data.id };
 }
 
-export async function clockOutAction(shiftId: string): Promise<ActionResult> {
+export async function clockOutAction(shiftId: string, recordedAt?: string): Promise<ActionResult> {
   const { m } = await getI18n();
   const supabase = await createClient();
   const {
@@ -63,20 +105,35 @@ export async function clockOutAction(shiftId: string): Promise<ActionResult> {
   } = await supabase.auth.getUser();
   if (!user) return { error: m.errors.mustSignIn };
 
-  const now = new Date().toISOString();
+  const { data: shift } = await supabase
+    .from("shifts")
+    .select("actual_start, breaks(started_at, ended_at)")
+    .eq("id", shiftId)
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .maybeSingle();
+  if (!shift?.actual_start) return { error: m.errors.clockOutFailed };
+
+  // The shift can't end before it started, or before a break it closes began.
+  const latestStart = [shift.actual_start, ...shift.breaks.map((b) => b.started_at)].reduce((a, b) =>
+    new Date(b) > new Date(a) ? b : a
+  );
+  const time = resolvePunchTime(recordedAt, new Date(), latestStart);
+  if (!time.ok) return { error: punchError(m, time.reason) };
+  const end = time.at.toISOString();
 
   // Close out any still-open break first so stored data matches what the
   // calculation engine will report.
   await supabase
     .from("breaks")
-    .update({ ended_at: now })
+    .update({ ended_at: end })
     .eq("shift_id", shiftId)
     .eq("user_id", user.id)
     .is("ended_at", null);
 
   const { error } = await supabase
     .from("shifts")
-    .update({ actual_end: now, status: "completed" })
+    .update({ actual_end: end, status: "completed" })
     .eq("id", shiftId)
     .eq("user_id", user.id)
     .eq("status", "active");
@@ -85,14 +142,69 @@ export async function clockOutAction(shiftId: string): Promise<ActionResult> {
     return { error: m.errors.clockOutFailed };
   }
 
-  await logAudit({ userId: user.id, entityType: "shift", entityId: shiftId, action: "clocked_out" });
+  await logAudit({
+    userId: user.id,
+    entityType: "shift",
+    entityId: shiftId,
+    action: "clocked_out",
+    newData: offlineNote(time.at, time.recordedOffline),
+  });
 
-  revalidatePath("/dashboard");
-  revalidatePath("/time");
+  revalidateTime();
   return {};
 }
 
-export async function startBreakAction(shiftId: string, isPaid: boolean): Promise<ActionResult> {
+export async function startBreakAction(shiftId: string, isPaid: boolean, recordedAt?: string): Promise<PunchResult> {
+  const { m } = await getI18n();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: m.errors.mustSignIn };
+
+  const { data: shift } = await supabase
+    .from("shifts")
+    .select("actual_start, breaks(ended_at)")
+    .eq("id", shiftId)
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .maybeSingle();
+  if (!shift?.actual_start) return { error: m.errors.breakStartFailed };
+
+  if (shift.breaks.some((b) => b.ended_at === null)) {
+    return { error: m.errors.alreadyOnBreak };
+  }
+
+  // A new break can't start before the shift did, or inside a break already taken.
+  const latestEnd = [shift.actual_start, ...shift.breaks.flatMap((b) => (b.ended_at ? [b.ended_at] : []))].reduce((a, b) =>
+    new Date(b) > new Date(a) ? b : a
+  );
+  const time = resolvePunchTime(recordedAt, new Date(), latestEnd);
+  if (!time.ok) return { error: punchError(m, time.reason) };
+
+  const { data, error } = await supabase
+    .from("breaks")
+    .insert({ shift_id: shiftId, user_id: user.id, started_at: time.at.toISOString(), is_paid: Boolean(isPaid) })
+    .select("id")
+    .single();
+
+  if (error) {
+    return { error: m.errors.breakStartFailed };
+  }
+
+  await logAudit({
+    userId: user.id,
+    entityType: "break",
+    entityId: data.id,
+    action: "break_started",
+    newData: offlineNote(time.at, time.recordedOffline),
+  });
+
+  revalidateTime();
+  return { id: data.id };
+}
+
+export async function endBreakAction(breakId: string, recordedAt?: string): Promise<ActionResult> {
   const { m } = await getI18n();
   const supabase = await createClient();
   const {
@@ -102,54 +214,36 @@ export async function startBreakAction(shiftId: string, isPaid: boolean): Promis
 
   const { data: openBreak } = await supabase
     .from("breaks")
-    .select("id")
-    .eq("shift_id", shiftId)
+    .select("started_at")
+    .eq("id", breakId)
+    .eq("user_id", user.id)
     .is("ended_at", null)
     .maybeSingle();
+  if (!openBreak) return { error: m.errors.breakEndFailed };
 
-  if (openBreak) {
-    return { error: m.errors.alreadyOnBreak };
-  }
-
-  const { data, error } = await supabase
-    .from("breaks")
-    .insert({ shift_id: shiftId, user_id: user.id, started_at: new Date().toISOString(), is_paid: isPaid })
-    .select("id")
-    .single();
-
-  if (error) {
-    return { error: m.errors.breakStartFailed };
-  }
-
-  await logAudit({ userId: user.id, entityType: "break", entityId: data.id, action: "break_started" });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/time");
-  return {};
-}
-
-export async function endBreakAction(breakId: string): Promise<ActionResult> {
-  const { m } = await getI18n();
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: m.errors.mustSignIn };
+  const time = resolvePunchTime(recordedAt, new Date(), openBreak.started_at);
+  if (!time.ok) return { error: punchError(m, time.reason) };
 
   const { error } = await supabase
     .from("breaks")
-    .update({ ended_at: new Date().toISOString() })
+    .update({ ended_at: time.at.toISOString() })
     .eq("id", breakId)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .is("ended_at", null);
 
   if (error) {
     return { error: m.errors.breakEndFailed };
   }
 
-  await logAudit({ userId: user.id, entityType: "break", entityId: breakId, action: "break_ended" });
+  await logAudit({
+    userId: user.id,
+    entityType: "break",
+    entityId: breakId,
+    action: "break_ended",
+    newData: offlineNote(time.at, time.recordedOffline),
+  });
 
-  revalidatePath("/dashboard");
-  revalidatePath("/time");
+  revalidateTime();
   return {};
 }
 
@@ -157,7 +251,7 @@ async function overlapsExistingShift(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   start: Date,
-  end: Date,
+  end: Date | null,
   excludeShiftId?: string
 ): Promise<boolean> {
   let query = supabase

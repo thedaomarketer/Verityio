@@ -15,6 +15,7 @@ export function WeekHero({
   stats,
   href,
   linkLabel,
+  progress,
 }: {
   title: string;
   earnings: string;
@@ -22,6 +23,8 @@ export function WeekHero({
   stats: { label: string; value: string }[];
   href: string;
   linkLabel: string;
+  /** Hours worked against the overtime threshold, when the job has one. */
+  progress?: { workedMinutes: number; thresholdMinutes: number; label: string; overtime: boolean };
 }) {
   return (
     <section className="hero-surface relative overflow-hidden rounded-3xl p-5 shadow-[0_18px_40px_-18px_rgb(10_30_80/0.55)] md:p-6">
@@ -50,6 +53,24 @@ export function WeekHero({
           </div>
         ))}
       </dl>
+      {progress && (
+        <div className="mt-4">
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={progress.thresholdMinutes}
+            aria-valuenow={Math.min(progress.workedMinutes, progress.thresholdMinutes)}
+            aria-label={progress.label}
+            className="h-1.5 overflow-hidden rounded-full bg-white/15"
+          >
+            <div
+              className={progress.overtime ? "h-full bg-amber-300" : "h-full bg-white"}
+              style={{ width: `${Math.min(100, (progress.workedMinutes / progress.thresholdMinutes) * 100)}%` }}
+            />
+          </div>
+          <p className="mt-2 text-xs text-white/75">{progress.label}</p>
+        </div>
+      )}
     </section>
   );
 }

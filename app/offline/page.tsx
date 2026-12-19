@@ -1,6 +1,7 @@
 import { WifiOff } from "lucide-react";
 
 import { getI18n } from "@/lib/i18n/server";
+import { OfflineShiftControl } from "@/components/time/shift-control";
 
 export default async function OfflinePage() {
   const { m } = await getI18n();
@@ -21,6 +22,9 @@ export default async function OfflinePage() {
       >
         {m.offline.tryAgain}
       </a>
+      <div className="w-full max-w-md text-left">
+        <OfflineShiftControl />
+      </div>
     </div>
   );
 }

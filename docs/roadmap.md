@@ -85,8 +85,7 @@ for polish):
    weekly summary, payday reminders) — `user_settings.notifications_enabled`
    already exists as the preference toggle; the app is now installable, so
    this is the natural next mobile-parity step.
-8. **P3** — Make the clock-in flow itself resilient to a mid-punch network
-   drop (queue the punch locally and sync when back online) -- today the
-   offline fallback covers navigation/shell, not an in-flight clock-in
-   submission.
+8. ~~**P3** — Make the clock-in flow resilient to a network drop~~ — done:
+   taps queue on the phone and sync when back online (see
+   `docs/current-state.md`).
 9. **P4** — Team/business features.

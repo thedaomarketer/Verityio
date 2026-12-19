@@ -67,11 +67,12 @@ for exactly what's implemented today.
 
 ## Information architecture
 
-Mobile bottom nav: Dashboard, Time, **+** (create carousel), Reports, More.
+Mobile bottom nav: Home, Time, Money, Reports, More, with the round **+**
+(clock in or out, log a shift, add an expense) beside it.
 
-Desktop sidebar: Dashboard, Time, Calendar, Jobs, Journal, Expenses,
-Mileage, Budget, Reports, Pay & Taxes, Resources — then Plans, Settings,
-Help. The AI assistant is the sparkle icon in the header on every screen.
+Sections: Time = Shifts / Calendar / Notes; Money = Expenses / Mileage /
+Budget. More: Pay & Taxes, Jobs, Plans, Settings, Help (which includes
+worker resources). Desktop sidebar: the same destinations. The AI assistant is the sparkle icon in the header on every screen.
 
 See `components/app-shell/nav-items.ts` for the single source of truth
 both navs read from.

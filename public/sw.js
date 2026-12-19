@@ -2,7 +2,7 @@
 // loads and a graceful offline fallback. Never caches API responses, auth
 // routes, or dynamic pages -- work records must always reflect the live
 // database, never a stale cached copy.
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const SHELL_CACHE = `workledger-shell-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 
@@ -12,9 +12,23 @@ const SHELL_ASSETS = [
   "/icons/icon-512.png",
 ];
 
+// The offline page can still clock in and out (taps are saved on the phone),
+// so its scripts and styles are cached along with it.
+async function cacheOfflinePage(cache) {
+  await cache.addAll(SHELL_ASSETS);
+  const response = await cache.match(OFFLINE_URL);
+  if (!response) return;
+  const html = await response.text();
+  const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s)]+\.(?:js|css)/g) ?? [])];
+  await Promise.all(assets.map((asset) => cache.add(asset).catch(() => undefined)));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting())
+    caches
+      .open(SHELL_CACHE)
+      .then(cacheOfflinePage)
+      .then(() => self.skipWaiting())
   );
 });
 

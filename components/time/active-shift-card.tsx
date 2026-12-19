@@ -4,7 +4,6 @@ import { useEffect, useState, useTransition } from "react";
 import { Coffee, Square } from "lucide-react";
 import { toast } from "sonner";
 
-import { clockOutAction, endBreakAction, startBreakAction } from "@/lib/actions/shifts";
 import { calculateShiftDuration } from "@/lib/calculations";
 import { formatHms, formatMinutesAsHours, formatTime } from "@/lib/format";
 import { fmt } from "@/lib/i18n/config";
@@ -12,6 +11,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { usePunch } from "./use-punch";
 
 interface BreakRow {
   id: string;
@@ -40,6 +40,7 @@ export function ActiveShiftCard({ shift, timezone }: { shift: ActiveShiftData; t
   const now = useNow();
   const [isPending, startTransition] = useTransition();
   const { locale, intl, m } = useI18n();
+  const punch = usePunch();
 
   const openBreak = shift.breaks.find((b) => b.ended_at === null);
 
@@ -98,8 +99,7 @@ export function ActiveShiftCard({ shift, timezone }: { shift: ActiveShiftData; t
               disabled={isPending}
               onClick={() =>
                 startTransition(async () => {
-                  const result = await endBreakAction(openBreak.id);
-                  if (result.error) toast.error(result.error);
+                  await punch({ kind: "break_end", breakRef: openBreak.id });
                 })
               }
             >
@@ -112,8 +112,7 @@ export function ActiveShiftCard({ shift, timezone }: { shift: ActiveShiftData; t
               disabled={isPending}
               onClick={() =>
                 startTransition(async () => {
-                  const result = await startBreakAction(shift.id, false);
-                  if (result.error) toast.error(result.error);
+                  await punch({ kind: "break_start", shiftRef: shift.id, isPaid: false });
                 })
               }
             >
@@ -126,9 +125,8 @@ export function ActiveShiftCard({ shift, timezone }: { shift: ActiveShiftData; t
             disabled={isPending}
             onClick={() =>
               startTransition(async () => {
-                const result = await clockOutAction(shift.id);
-                if (result.error) toast.error(result.error);
-                else toast.success(m.time.clockedOut);
+                const result = await punch({ kind: "clock_out", shiftRef: shift.id });
+                if (result.ok && !result.queued) toast.success(m.time.clockedOut);
               })
             }
           >

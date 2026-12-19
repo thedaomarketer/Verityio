@@ -6,6 +6,7 @@ import { SidebarNav } from "@/components/app-shell/sidebar-nav";
 import { MobileNav } from "@/components/app-shell/mobile-nav";
 import { Header } from "@/components/app-shell/header";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { PunchSync } from "@/components/time/punch-sync";
 import { TimeZonePrompt } from "@/components/app-shell/time-zone-prompt";
 import { safeTimeZone } from "@/lib/timezone";
 import { HIDE_AMOUNTS_COOKIE, parseHideAmounts } from "@/lib/privacy";
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             />
           <TimeZonePrompt savedTimeZone={safeTimeZone(profile?.timezone)} automatic={settings?.auto_timezone ?? true} />
           <InstallPrompt />
+          <PunchSync />
           <main className="min-w-0 flex-1 overflow-x-clip pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
             <div className="mx-auto w-full max-w-6xl p-4 md:p-6">{children}</div>
           </main>

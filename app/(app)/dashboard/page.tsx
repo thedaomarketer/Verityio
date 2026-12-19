@@ -5,13 +5,10 @@ import { formatCents } from "@/lib/calculations";
 import { formatMinutesAsHours } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/config";
-import { ActiveShiftCard } from "@/components/time/active-shift-card";
-import { ClockInCard } from "@/components/time/clock-in-card";
+import { ShiftControl } from "@/components/time/shift-control";
 import { WeekHero } from "@/components/dashboard/week-hero";
 import { UpcomingShifts } from "@/components/dashboard/upcoming-shifts";
-import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { NextPaydayCard } from "@/components/dashboard/next-payday-card";
-import { WeekProgress } from "@/components/dashboard/week-progress";
 import { ReminderBanner } from "@/components/reminders/reminder-banner";
 import { getInAppReminders } from "@/lib/data/reminders";
 import { requireUserContext } from "@/lib/data/context";
@@ -48,19 +45,20 @@ export default async function DashboardPage() {
 
       <ReminderBanner reminders={reminders} />
 
-      {data.activeShift ? (
-        <ActiveShiftCard
-          shift={{
-            id: data.activeShift.id,
-            actual_start: data.activeShift.actual_start!,
-            job: data.activeShift.job,
-            breaks: data.activeShift.breaks,
-          }}
-          timezone={data.timezone}
-        />
-      ) : (
-        <ClockInCard jobs={data.jobs} />
-      )}
+      <ShiftControl
+        activeShift={
+          data.activeShift
+            ? {
+                id: data.activeShift.id,
+                actual_start: data.activeShift.actual_start!,
+                job: data.activeShift.job,
+                breaks: data.activeShift.breaks,
+              }
+            : null
+        }
+        jobs={data.jobs}
+        timezone={data.timezone}
+      />
 
       <WeekHero
         title={m.common.thisWeek}
@@ -68,6 +66,19 @@ export default async function DashboardPage() {
         earningsLabel={m.dashboard.estEarningsHint}
         href="/reports"
         linkLabel={m.nav.reports}
+        progress={
+          data.overtimeThresholdMinutes
+            ? {
+                workedMinutes: data.weekTotals.paidMinutes,
+                thresholdMinutes: data.overtimeThresholdMinutes,
+                overtime: data.weekTotals.paidMinutes > data.overtimeThresholdMinutes,
+                label:
+                  data.weekTotals.paidMinutes > data.overtimeThresholdMinutes
+                    ? fmt(m.dashboard.inOvertime, { extra: fmtHrs(data.weekTotals.paidMinutes - data.overtimeThresholdMinutes) })
+                    : fmt(m.dashboard.untilOvertime, { remaining: fmtHrs(data.overtimeThresholdMinutes - data.weekTotals.paidMinutes) }),
+              }
+            : undefined
+        }
         stats={[
           { label: m.dashboard.hoursWorked, value: fmtHrs(data.weekTotals.paidMinutes) },
           { label: m.common.overtime, value: fmtHrs(data.weekTotals.overtimeMinutes) },
@@ -77,18 +88,7 @@ export default async function DashboardPage() {
 
       {data.nextPayday && <NextPaydayCard payday={data.nextPayday} timezone={data.timezone} />}
 
-      {data.overtimeThresholdMinutes && (
-        <WeekProgress workedMinutes={data.weekTotals.paidMinutes} thresholdMinutes={data.overtimeThresholdMinutes} />
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <RecentActivity
-          journalEntries={data.journalEntries}
-          completedShifts={data.recentCompletedShifts}
-          timezone={data.timezone}
-        />
-        <UpcomingShifts shifts={data.upcomingShifts} holidays={data.upcomingHolidays} timezone={data.timezone} />
-      </div>
+      <UpcomingShifts shifts={data.upcomingShifts} holidays={data.upcomingHolidays} timezone={data.timezone} />
     </div>
   );
 }

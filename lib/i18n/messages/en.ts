@@ -52,13 +52,13 @@ export const en = {
 
   nav: {
     primary: "Primary",
-    dashboard: "Dashboard",
+    dashboard: "Home",
     /** Short label for the mobile tab bar, where space is tight. */
-    dashboardTab: "Dashboard",
+    dashboardTab: "Home",
     time: "Time",
     calendar: "Calendar",
     jobs: "Jobs",
-    journal: "Journal",
+    journal: "Notes",
     expenses: "Expenses",
     mileage: "Mileage",
     reports: "Reports",
@@ -70,6 +70,9 @@ export const en = {
     more: "More",
     budget: "Budget",
     premium: "Plans",
+    money: "Money",
+    shifts: "Shifts",
+    sections: "Sections",
   },
 
   header: {
@@ -80,6 +83,19 @@ export const en = {
     logOut: "Log out",
   },
 
+  /** Clock taps saved on the phone with no signal (see lib/offline/punch-queue.ts). */
+  offlinePunches: {
+    savedOffline: "No signal. Saved on this phone; it will be added at the time you tapped once you're back online.",
+    pendingOne: "1 tap saved on this phone",
+    pendingMany: "{count} taps saved on this phone",
+    pendingHint: "They'll be added at the times you tapped as soon as you're back online.",
+    syncNow: "Sync now",
+    syncing: "Syncing…",
+    synced: "Offline taps added to your record.",
+    dependencyFailed: "Skipped because the tap before it wasn't added.",
+    savedOfflineBadge: "Saved offline",
+  },
+
   createMenu: {
     create: "Create",
     title: "Create",
@@ -88,12 +104,8 @@ export const en = {
     logShiftDescription: "Add a completed shift manually",
     addExpense: "Add expense",
     addExpenseDescription: "Record a work-related cost",
-    addMileage: "Add mileage",
-    addMileageDescription: "Log a work trip",
-    journalEntry: "New journal entry",
-    journalEntryDescription: "Note a task, issue, or instruction",
-    addJob: "Add a job",
-    addJobDescription: "Track time for a new employer or gig",
+    clockIn: "Clock in or out",
+    clockInDescription: "Start or finish your shift",
   },
 
   pwa: {
@@ -134,13 +146,8 @@ export const en = {
     upcoming: "Upcoming",
     noUpcoming: "No upcoming shifts scheduled.",
     shift: "Shift",
-    weekProgressTitle: "Week so far",
-    weekProgress: "{worked} of {threshold}",
     untilOvertime: "{remaining} until overtime",
     inOvertime: "{extra} into overtime, paid at your overtime rate",
-    recentActivity: "Recent activity",
-    nothingRecorded: "Nothing recorded yet.",
-    completedShift: "Completed a shift",
     nextPayday: "Next payday",
     estEarningsHint: "Estimated earnings, before taxes and deductions",
     hoursWorked: "Hours",
@@ -256,7 +263,7 @@ export const en = {
   },
 
   journal: {
-    title: "Journal",
+    title: "Notes",
     subtitle: "Your Work Evidence Timeline.",
     addEntry: "Add entry",
     addEntryTitle: "Add a journal entry",
@@ -775,7 +782,8 @@ export const en = {
   },
 
   help: {
-    title: "Help",
+    faqTitle: "Common questions",
+    title: "Help & resources",
     faqs: [
       {
         q: "How is overtime calculated?",
@@ -1032,6 +1040,9 @@ export const en = {
     mustSignIn: "You must be signed in.",
     invalidInput: "Please check the highlighted details and try again.",
     alreadyClockedIn: "You're already clocked in on another shift. Clock out first.",
+    punchTooOld: "That tap was saved on your phone more than a day ago, so it wasn't added. Add the shift manually instead.",
+    punchTimeInvalid: "The time saved on this phone doesn't look right, so the tap wasn't added. Check the phone's clock.",
+    punchBeforeStart: "That tap is earlier than the shift or break it ends, so it wasn't added.",
     clockInFailed: "We couldn't clock you in. Please try again.",
     clockOutFailed: "We couldn't clock you out. Please try again.",
     alreadyOnBreak: "You're already on a break.",

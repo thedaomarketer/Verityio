@@ -197,7 +197,13 @@ npx supabase gen types typescript --project-id <id> > lib/supabase/database.type
   matcher (alongside static assets) so an unauthenticated fetch of either
   never gets redirected to `/login`; `/offline` is listed in
   `lib/supabase/middleware.ts#PUBLIC_PATHS` for the same reason, since the
-  service worker fetches it once at install time while online.
+  service worker fetches it once at install time while online. At install
+  it also caches the scripts and styles that page references, because the
+  offline page can clock in and out.
+- Clock taps made with no signal are queued in `localStorage`
+  (`lib/offline/punch-queue.ts`) and replayed through the same server
+  actions with the recorded time; the server, not the phone, decides
+  whether that time is acceptable (`lib/calculations/punch-time.ts`).
 - `components/pwa/register-sw.tsx` registers the worker from the root
   layout; `components/pwa/install-prompt.tsx` surfaces the browser's
   `beforeinstallprompt` event as a dismissible banner in the authenticated

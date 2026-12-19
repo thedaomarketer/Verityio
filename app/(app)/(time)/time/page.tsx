@@ -3,8 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUserContext } from "@/lib/data/context";
 import { getI18n } from "@/lib/i18n/server";
 import { getActiveShift, getRecentShiftHistory } from "@/lib/data/shifts";
-import { ActiveShiftCard } from "@/components/time/active-shift-card";
-import { ClockInCard } from "@/components/time/clock-in-card";
+import { ShiftControl } from "@/components/time/shift-control";
 import { ManualShiftDialog } from "@/components/time/manual-shift-dialog";
 import { ShiftHistoryTable } from "@/components/time/shift-history-table";
 import { ReminderBanner } from "@/components/reminders/reminder-banner";
@@ -39,19 +38,20 @@ export default async function TimePage() {
 
       <ReminderBanner reminders={reminders} onTimePage />
 
-      {activeShift ? (
-        <ActiveShiftCard
-          shift={{
-            id: activeShift.id,
-            actual_start: activeShift.actual_start!,
-            job: activeShift.job,
-            breaks: activeShift.breaks,
-          }}
-          timezone={ctx.timezone}
-        />
-      ) : (
-        <ClockInCard jobs={jobOptions} />
-      )}
+      <ShiftControl
+        activeShift={
+          activeShift
+            ? {
+                id: activeShift.id,
+                actual_start: activeShift.actual_start!,
+                job: activeShift.job,
+                breaks: activeShift.breaks,
+              }
+            : null
+        }
+        jobs={jobOptions}
+        timezone={ctx.timezone}
+      />
 
       <Card>
         <CardHeader>
